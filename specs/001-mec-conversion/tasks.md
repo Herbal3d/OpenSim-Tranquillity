@@ -7,17 +7,17 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Create `Source/OpenSim.Configuration/OpenSim.Configuration.csproj` and add it to `Tranquillity.sln`
-- [ ] T002 [P] Create `Tests/OpenSim.Configuration.Tests/` project and add it to the solution
-- [ ] T003 [P] Add `Microsoft.Extensions.Configuration.*` and `Microsoft.Extensions.Options.*` package references (Ini, Json, Xml, EnvironmentVariables, CommandLine)
+- [x] T001 Create `Source/OpenSim.Configuration/OpenSim.Configuration.csproj` and add it to `Tranquillity.sln`
+- [x] T002 [P] Create `Tests/OpenSim.Configuration.Tests/` project and add it to the solution
+- [x] T003 [P] Add `Microsoft.Extensions.Configuration.*` and `Microsoft.Extensions.Options.*` package references (Ini, Json, Xml, EnvironmentVariables, CommandLine)
 
 ## Phase 2: Foundational (blocks all user stories)
 
-- [ ] T004 Inventory Nini API usage across `Source/`, `Addons/` and `Tests/` (`GetKeys`, `GetValues`, `Set`, `Save`, `Merge`, `AddConfig`, aliases, null-section checks); record in `specs/001-mec-conversion/research.md`
-- [ ] T005 Resolve spec open questions (Save behaviour, HTTPS policy, facade lifetime, Regions format, live reload) and update spec.md
-- [ ] T006 Write a tool/test that loads each shipped config set (Standalone, StandaloneHypergrid, Grid, GridHypergrid) with Nini and writes golden key/value maps to `Tests/OpenSim.Configuration.Tests/Golden/`
-- [ ] T007 Document INI parser semantic differences (comments, quotes, case, duplicate sections) between Nini and MEC INI; decide on stock vs custom parser
-- [ ] T008 Implement the shared `ConfigurationBuilder` entry point in `Source/OpenSim.Configuration/OpenSimConfigurationBuilder.cs` (config complete before host start)
+- [x] T004 Inventory Nini API usage across `Source/`, `Addons/` and `Tests/` (`GetKeys`, `GetValues`, `Set`, `Save`, `Merge`, `AddConfig`, aliases, null-section checks); record in `specs/001-mec-conversion/research.md`
+- [x] T005 Resolve spec open questions (Save behaviour, HTTPS policy, facade lifetime, Regions format, live reload) and update spec.md
+- [x] T006 Write a tool/test that loads each shipped config set (Standalone, StandaloneHypergrid, Grid, GridHypergrid) with Nini and writes golden key/value maps to `Tests/OpenSim.Configuration.Tests/Golden/`
+- [x] T007 Document INI parser semantic differences (comments, quotes, case, duplicate sections) between Nini and MEC INI; decide on stock vs custom parser
+- [x] T008 Implement the shared `ConfigurationBuilder` entry point in `Source/OpenSim.Configuration/OpenSimConfigurationBuilder.cs` (config complete before host start)
 
 **Checkpoint**: baseline captured; pipeline skeleton exists.
 
@@ -25,8 +25,8 @@
 
 - [ ] T009 [P] [US1] Tests for `Include-*` expansion (relative paths, nesting, cycles) in `Tests/OpenSim.Configuration.Tests/IncludeTests.cs`
 - [ ] T010 [P] [US1] Tests for `${Section|key}` resolution (nested, missing, cycles) using `osslEnable.ini` macros in `Tests/OpenSim.Configuration.Tests/ReferenceResolverTests.cs`
-- [ ] T011 [US1] Implement legacy INI source with `Include-*` in `Source/OpenSim.Configuration/Providers/LegacyIniConfigurationSource.cs`
-- [ ] T012 [US1] Implement `${Section|key}` post-processor in `Source/OpenSim.Configuration/PostProcessing/ReferenceResolver.cs`
+- [x] T011 [US1] Implement legacy INI source with `Include-*` in `Source/OpenSim.Configuration/Providers/LegacyIniConfigurationSource.cs`
+- [x] T012 [US1] Implement `${Section|key}` post-processor in `Source/OpenSim.Configuration/PostProcessing/ReferenceResolver.cs`
 - [ ] T013 [US1] Golden comparison test: new pipeline vs Nini maps for all four configs
 - [ ] T014 [US1] Case-insensitivity and duplicate-section merge tests
 
@@ -35,7 +35,7 @@
 ## Phase 4: User Story 2 - Top-level manifest (P1)
 
 - [ ] T015 [P] [US2] Manifest parser tests in `Tests/OpenSim.Configuration.Tests/ManifestTests.cs`
-- [ ] T016 [US2] Implement manifest parser (source list, order, option class names) in `Source/OpenSim.Configuration/Manifest/`
+- [x] T016 [US2] Implement manifest parser (source list, order, option class names) in `Source/OpenSim.Configuration/Manifest/`
 - [ ] T017 [US2] Add `--config=<file|url>` command-line parameter handling in `OpenSim.Server.Base/Hosting`
 - [ ] T018 [US2] Author a built-in legacy manifest reproducing current include order for Standalone and Grid
 - [ ] T019 [US2] Test: two manifests yield two distinct effective configurations
@@ -43,15 +43,15 @@
 ## Phase 5: User Story 4 - Layered sources and URL (P2)
 
 - [ ] T020 [P] [US4] URL provider tests (JSON, XML, timeout, non-HTTPS, malformed) in `Tests/OpenSim.Configuration.Tests/UrlProviderTests.cs`
-- [ ] T021 [US4] Implement URL configuration provider in `Source/OpenSim.Configuration/Providers/UrlConfigurationProvider.cs`
+- [x] T021 [US4] Implement URL configuration provider in `Source/OpenSim.Configuration/Providers/UrlConfigurationProvider.cs`
 - [ ] T022 [US4] Wire JSON/XML file sources and `OPENSIM_` environment and command-line layers; test precedence (command line > env > files)
 
 ## Phase 6: Nini-compatible facade (foundation for migration, P1)
 
 - [ ] T023 [P] Facade tests for `GetString/GetInt/GetBoolean/GetFloat/GetDouble/GetLong`, `Get`, `Set`, `GetKeys`, `GetValues`, null-section behaviour
-- [ ] T024 Implement `IConfigSource`/`IConfig` over `IConfiguration` in `Source/OpenSim.Configuration/Facade/`
-- [ ] T025 Implement `Set` (in-memory top layer), `Merge`, `AddConfig`, and `Save` per T005 decision
-- [ ] T026 Replace the Nini package reference with the facade; fix compile errors solution-wide
+- [x] T024 Implement `IConfigSource`/`IConfig` over `IConfiguration` in `Source/OpenSim.Configuration/Facade/`
+- [x] T025 Implement `Set` (in-memory top layer), `Merge`, `AddConfig`, and `Save` per T005 decision
+- [x] T026 Replace the Nini package reference with the facade; fix compile errors solution-wide
 - [ ] T027 Run the full test suite and golden tests; fix regressions
 
 **Checkpoint**: Nini removed from dependencies, behaviour unchanged (SC-002).

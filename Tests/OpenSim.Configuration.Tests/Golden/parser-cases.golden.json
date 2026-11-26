@@ -1,0 +1,622 @@
+[
+  {
+    "name": "basic",
+    "error": false,
+    "sections": [
+      {
+        "name": "A",
+        "keys": [
+          {
+            "k": "k1",
+            "v": "v1"
+          },
+          {
+            "k": "k2",
+            "v": "v2"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "semicolon-comment-lines",
+    "error": false,
+    "sections": [
+      {
+        "name": "A",
+        "keys": [
+          {
+            "k": "k",
+            "v": "v"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "hash-comment-line",
+    "error": true,
+    "sections": []
+  },
+  {
+    "name": "inline-comment",
+    "error": false,
+    "sections": [
+      {
+        "name": "A",
+        "keys": [
+          {
+            "k": "k",
+            "v": "v"
+          },
+          {
+            "k": "j",
+            "v": "w"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "inline-hash",
+    "error": false,
+    "sections": [
+      {
+        "name": "A",
+        "keys": [
+          {
+            "k": "k",
+            "v": "a # hash"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "quoted-semicolon",
+    "error": false,
+    "sections": [
+      {
+        "name": "A",
+        "keys": [
+          {
+            "k": "k",
+            "v": "a ; b"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "quoted-then-comment",
+    "error": false,
+    "sections": [
+      {
+        "name": "A",
+        "keys": [
+          {
+            "k": "k",
+            "v": "a b"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "quoted-then-text",
+    "error": false,
+    "sections": [
+      {
+        "name": "A",
+        "keys": [
+          {
+            "k": "k",
+            "v": "a"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "inner-quotes",
+    "error": false,
+    "sections": [
+      {
+        "name": "A",
+        "keys": [
+          {
+            "k": "k",
+            "v": "a"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "empty-quoted",
+    "error": false,
+    "sections": [
+      {
+        "name": "A",
+        "keys": [
+          {
+            "k": "k",
+            "v": ""
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "unterminated-quote",
+    "error": true,
+    "sections": []
+  },
+  {
+    "name": "single-quotes",
+    "error": false,
+    "sections": [
+      {
+        "name": "A",
+        "keys": [
+          {
+            "k": "k",
+            "v": "\u0027a b\u0027"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "empty-value",
+    "error": false,
+    "sections": [
+      {
+        "name": "A",
+        "keys": [
+          {
+            "k": "k",
+            "v": ""
+          },
+          {
+            "k": "j",
+            "v": ""
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "colon-assign",
+    "error": true,
+    "sections": []
+  },
+  {
+    "name": "backslash",
+    "error": false,
+    "sections": [
+      {
+        "name": "A",
+        "keys": [
+          {
+            "k": "k",
+            "v": "x\\ty\\\\z"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "line-continuation",
+    "error": true,
+    "sections": []
+  },
+  {
+    "name": "indented",
+    "error": false,
+    "sections": [
+      {
+        "name": "A",
+        "keys": [
+          {
+            "k": "k",
+            "v": "1"
+          },
+          {
+            "k": "j",
+            "v": "2"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "dup-key",
+    "error": false,
+    "sections": [
+      {
+        "name": "A",
+        "keys": [
+          {
+            "k": "k",
+            "v": "1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "dup-section-adjacent",
+    "error": false,
+    "sections": [
+      {
+        "name": "A",
+        "keys": [
+          {
+            "k": "k2",
+            "v": "2"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "dup-section-split",
+    "error": false,
+    "sections": [
+      {
+        "name": "B",
+        "keys": [
+          {
+            "k": "b",
+            "v": "1"
+          }
+        ]
+      },
+      {
+        "name": "A",
+        "keys": [
+          {
+            "k": "k2",
+            "v": "2"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "case-sections",
+    "error": false,
+    "sections": [
+      {
+        "name": "A",
+        "keys": [
+          {
+            "k": "k",
+            "v": "1"
+          }
+        ]
+      },
+      {
+        "name": "a",
+        "keys": [
+          {
+            "k": "k",
+            "v": "2"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "case-keys",
+    "error": false,
+    "sections": [
+      {
+        "name": "A",
+        "keys": [
+          {
+            "k": "k",
+            "v": "1"
+          },
+          {
+            "k": "K",
+            "v": "2"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "section-trailing-ws",
+    "error": false,
+    "sections": [
+      {
+        "name": "A",
+        "keys": [
+          {
+            "k": "k",
+            "v": "1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "section-with-comment",
+    "error": false,
+    "sections": [
+      {
+        "name": "A",
+        "keys": [
+          {
+            "k": "k",
+            "v": "1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "section-with-spaces",
+    "error": false,
+    "sections": [
+      {
+        "name": " A B",
+        "keys": [
+          {
+            "k": "k",
+            "v": "1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "section-empty-name",
+    "error": false,
+    "sections": [
+      {
+        "name": "",
+        "keys": [
+          {
+            "k": "k",
+            "v": "1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "section-unterminated",
+    "error": true,
+    "sections": []
+  },
+  {
+    "name": "key-before-section",
+    "error": false,
+    "sections": [
+      {
+        "name": "A",
+        "keys": [
+          {
+            "k": "j",
+            "v": "2"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "bare-key",
+    "error": true,
+    "sections": []
+  },
+  {
+    "name": "equals-only",
+    "error": false,
+    "sections": [
+      {
+        "name": "A",
+        "keys": [
+          {
+            "k": "",
+            "v": ""
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "empty-key",
+    "error": false,
+    "sections": [
+      {
+        "name": "A",
+        "keys": [
+          {
+            "k": "",
+            "v": "v"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "key-with-spaces",
+    "error": false,
+    "sections": [
+      {
+        "name": "A",
+        "keys": [
+          {
+            "k": "my key",
+            "v": "v"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "value-with-equals",
+    "error": false,
+    "sections": [
+      {
+        "name": "A",
+        "keys": [
+          {
+            "k": "k",
+            "v": "a=b"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "value-with-brackets",
+    "error": false,
+    "sections": [
+      {
+        "name": "A",
+        "keys": [
+          {
+            "k": "k",
+            "v": "[x]"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "crlf",
+    "error": false,
+    "sections": [
+      {
+        "name": "A",
+        "keys": [
+          {
+            "k": "k",
+            "v": "1"
+          },
+          {
+            "k": "j",
+            "v": "2"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "bom-in-string",
+    "error": true,
+    "sections": []
+  },
+  {
+    "name": "unicode",
+    "error": false,
+    "sections": [
+      {
+        "name": "A",
+        "keys": [
+          {
+            "k": "k",
+            "v": "h\u00E9llo \u4E16\u754C"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "empty-file",
+    "error": false,
+    "sections": []
+  },
+  {
+    "name": "only-comments",
+    "error": false,
+    "sections": []
+  },
+  {
+    "name": "blank-lines",
+    "error": false,
+    "sections": [
+      {
+        "name": "A",
+        "keys": [
+          {
+            "k": "k",
+            "v": "1"
+          },
+          {
+            "k": "j",
+            "v": "2"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "no-trailing-newline",
+    "error": false,
+    "sections": [
+      {
+        "name": "A",
+        "keys": [
+          {
+            "k": "k",
+            "v": "1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "include-directive",
+    "error": false,
+    "sections": [
+      {
+        "name": "A",
+        "keys": [
+          {
+            "k": "Include-x",
+            "v": "config-include/*.ini"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "reference-value",
+    "error": false,
+    "sections": [
+      {
+        "name": "Const",
+        "keys": [
+          {
+            "k": "Base",
+            "v": "http://h"
+          }
+        ]
+      },
+      {
+        "name": "A",
+        "keys": [
+          {
+            "k": "u",
+            "v": "${Const|Base}:8002"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "section-only",
+    "error": false,
+    "sections": [
+      {
+        "name": "A",
+        "keys": []
+      }
+    ]
+  }
+]

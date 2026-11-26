@@ -134,8 +134,8 @@ A developer gets a service's settings from an injected `IOptions<TOptions>` boun
 
 ## Open Questions
 
-- [NEEDS CLARIFICATION: Should runtime `Save` persist to an overrides file in `config.d/`, or be removed?]
-- [NEEDS CLARIFICATION: Is remote configuration required to be HTTPS-only, signed or authenticated?]
-- [NEEDS CLARIFICATION: Should the facade remain a long-term public API for third-party addons?]
-- [NEEDS CLARIFICATION: Do `Regions/*.ini` files stay INI, or move to JSON/XML?]
-- [NEEDS CLARIFICATION: Is live reload (`reloadOnChange`) in scope?]
+- DECISION (default, revisit): runtime `Save` in the facade writes data only (comments are not preserved) to the original path; no overrides file yet (Phase 7 may add `config.d/`).
+- DECISION (default): remote config is HTTPS-only (opt-in `AllowInsecureHttp`), 30s timeout, 4 MB cap, optional Authorization header, fail closed. Signing is not implemented.
+- DECISION (default): the `Nini.Config` facade stays public through the next release; deprecate after typed options land.
+- DECISION (default): `Regions/*.ini` stays INI.
+- DECISION (default): live reload is out of scope (`reloadOnChange=false`).
