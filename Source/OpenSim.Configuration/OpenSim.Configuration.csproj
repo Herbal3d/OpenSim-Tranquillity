@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyTitle>OpenSim.Configuration</AssemblyTitle>
+    <RootNamespace>OpenSim.Configuration</RootNamespace>
+    <Company>http://opensimulator.org</Company>
+    <Product>OpenSim</Product>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <!-- This project provides the Nini-compatible facade, so it must not see the Nini package
+       (or any of the OpenMetaverse packages that Directory.Build.props adds everywhere). -->
+  <ItemGroup>
+    <PackageReference Remove="nini-core" />
+    <PackageReference Remove="UtopiaSkye.OpenMetaverse" />
+    <PackageReference Remove="UtopiaSkye.OpenMetaverse.Types" />
+    <PackageReference Remove="UtopiaSkye.OpenMetaverse.StructuredData" />
+    <PackageReference Remove="UtopiaSkye.OpenMetaverse.Rendering.Meshmerizer" />
+    <PackageReference Remove="UtopiaSkye.OpenMetaverse.Rendering.Simple" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Configuration" Version="10.0.13" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Abstractions" Version="10.0.13" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.13" />
+  </ItemGroup>
+</Project>

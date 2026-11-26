@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <Nullable>disable</Nullable>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <!-- Intentionally keeps using the real Nini package (see Directory.Build.props): this tool
+       generates the golden files that the new pipeline is compared against.
+       Run with: dotnet run (project tools/NiniBaseline), passing the repo root as the first argument. -->
+</Project>
