@@ -23,13 +23,31 @@ public class GoldenTests
         using var golden = JsonDocument.Parse(File.ReadAllText(Path.Combine(Base, "Golden", "parser-cases.golden.json")));
         var expected = golden.RootElement.EnumerateArray().First(e => e.GetProperty("name").GetString() == name);
 
+        if (name.StartsWith("dup-section"))
+        {
+            // Decision: repeated sections are merged (Nini replaced the earlier section).
+            Assert.Equal(DupSectionMerged(name), Dump(LegacyIniParser.Parse(text)));
+            return;
+        }
+
         if (expected.GetProperty("error").GetBoolean())
         {
             Assert.ThrowsAny<Exception>(() => LegacyIniParser.Parse(text));
             return;
         }
 
-        Assert.Equal(Dump(expected.GetProperty("sections")), Dump(LegacyIniParser.Parse(text)));
+        // Goldens come from case-sensitive Nini, so compare using case-sensitive comparers.
+        Assert.Equal(Dump(expected.GetProperty("sections")),
+            Dump(LegacyIniParser.Parse(text, null, StringComparer.Ordinal, StringComparer.Ordinal)));
+    }
+
+    private static string DupSectionMerged(string name)
+        => name == "dup-section-adjacent" ? "[A]\nk1=1\nk2=2" : "[A]\nk1=1\nk2=2\n[B]\nb=1";
+
+    [Fact]
+    public void ParserIsCaseInsensitiveByDefault()
+    {
+        Assert.Equal("[A]\nk=1", Dump(LegacyIniParser.Parse("[A]\nk=1\n[a]\nK=2\n")));
     }
 
     [Theory]

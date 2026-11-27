@@ -42,8 +42,8 @@ public sealed class IniData
 
     public IniData(StringComparer? sectionComparer = null, StringComparer? keyComparer = null)
     {
-        SectionComparer = sectionComparer ?? StringComparer.Ordinal;
-        KeyComparer = keyComparer ?? StringComparer.Ordinal;
+        SectionComparer = sectionComparer ?? StringComparer.OrdinalIgnoreCase;
+        KeyComparer = keyComparer ?? StringComparer.OrdinalIgnoreCase;
         _sections = new OrderedDictionary<string, IniSectionData>(SectionComparer);
     }
 

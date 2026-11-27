@@ -38,9 +38,9 @@ public sealed class LegacyIniLoadOptions
 
     public UrlConfigLoaderOptions Url { get; } = new();
 
-    public StringComparer SectionComparer { get; set; } = StringComparer.Ordinal;
+    public StringComparer SectionComparer { get; set; } = StringComparer.OrdinalIgnoreCase;
 
-    public StringComparer KeyComparer { get; set; } = StringComparer.Ordinal;
+    public StringComparer KeyComparer { get; set; } = StringComparer.OrdinalIgnoreCase;
 
     /// <summary>Receives informational and warning messages (for example a missing include file).</summary>
     public Action<string>? Log { get; set; }

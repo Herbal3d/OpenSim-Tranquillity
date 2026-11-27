@@ -40,9 +40,18 @@ public class FacadeTests
     }
 
     [Fact]
-    public void CaseSensitiveByDefault()
+    public void CaseInsensitiveByDefault()
     {
         IConfigSource s = Load("[A]\nKey = v\n");
+        Assert.NotNull(s.Configs["a"]);
+        Assert.Equal("v", s.Configs["A"].Get("key"));
+    }
+
+    [Fact]
+    public void LegacyCaseSensitivityAvailable()
+    {
+        var s = new IniConfigSource { CaseSensitive = true };
+        s.AddConfig("A").Set("Key", "v");
         Assert.Null(s.Configs["a"]);
         Assert.Null(s.Configs["A"].Get("key"));
     }

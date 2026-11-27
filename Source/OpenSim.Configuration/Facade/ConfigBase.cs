@@ -22,7 +22,7 @@ public class ConfigBase : IConfig
     {
         Name = name;
         ConfigSource = source;
-        _values = new OrderedDictionary<string, string>((source as ConfigSourceBase)?.KeyComparer ?? StringComparer.Ordinal);
+        _values = new OrderedDictionary<string, string>((source as ConfigSourceBase)?.KeyComparer ?? StringComparer.OrdinalIgnoreCase);
     }
 
     public string Name { get; set; }
