@@ -15,7 +15,7 @@ namespace Nini.Config;
 
 public class ConfigSourceBase : IConfigSource
 {
-    private bool _caseSensitive = true;
+    private bool _caseSensitive;
 
     public ConfigSourceBase() => Configs = new ConfigCollection(this);
 
@@ -29,7 +29,7 @@ public class ConfigSourceBase : IConfigSource
 
     public event EventHandler? Saved;
 
-    /// <summary>Nini default is true; XML and INI sources are case-sensitive for sections and keys.</summary>
+    /// <summary>Legacy Nini was case-sensitive; the default is now case-insensitive (see docs/Configuration.md).</summary>
     public bool CaseSensitive
     {
         get => _caseSensitive;
@@ -321,7 +321,7 @@ internal static class ConfigSourceFactory
 {
     public static IConfigSource FromData(IniData data)
     {
-        var source = new IniConfigSource { CaseSensitive = data.KeyComparer == StringComparer.Ordinal };
+        var source = new IniConfigSource { CaseSensitive = ReferenceEquals(data.KeyComparer, StringComparer.Ordinal) };
         source.LoadFrom(data);
         return source;
     }

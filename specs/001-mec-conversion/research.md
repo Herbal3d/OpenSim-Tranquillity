@@ -6,8 +6,8 @@
 - Removing the package and adding the facade (namespace `Nini.Config`) produced one compile error (`ConfigCollection.Remove(string)`), now fixed; `Tranquillity.sln` builds with 0 errors.
 
 ## Measured Nini behaviour (pinned by `Tests/OpenSim.Configuration.Tests/Golden`)
-- Keys/sections are case-sensitive (conflicts with spec FR-013; facade is case-sensitive by default, MEC view case-insensitive).
-- Only `;` starts a comment; `#` lines are errors; quoted values end at the closing quote; first duplicate key wins; a repeated `[Section]` replaces the earlier section; keys before a section are dropped; a line without `=` is an error.
+- Nini keys/sections are case-sensitive; decision: the new system is case-insensitive (documented in Docs/Configuration.md).
+- Only `;` starts a comment; `#` lines are errors; quoted values end at the closing quote; first duplicate key wins; a repeated `[Section]` replaced the earlier one in Nini (decision: now merged); keys before a section are dropped; a line without `=` is an error.
 - Typed getters throw `ArgumentException` for missing keys without a default; defaults apply only to missing keys, not malformed values; booleans resolve through `AliasText` (only true/false by default).
 - `${Section|key}` / `${key}` expand recursively; unresolved references throw in Nini (new pipeline warns by default).
 

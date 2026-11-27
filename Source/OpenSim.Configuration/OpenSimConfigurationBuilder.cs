@@ -65,8 +65,8 @@ public sealed class OpenSimConfigurationBuilder
 
     public UrlConfigLoaderOptions Url { get; } = new();
 
-    /// <summary>When true keys and sections are matched case-insensitively (MEC behaviour) instead of Nini's case-sensitive behaviour.</summary>
-    public bool CaseInsensitive { get; set; }
+    /// <summary>Keys and sections are case-insensitive by default (a documented change from legacy Nini); set false for legacy case-sensitive matching.</summary>
+    public bool CaseInsensitive { get; set; } = true;
 
     /// <summary>Supplies the HttpClient used for URL sources (primarily for tests).</summary>
     public OpenSimConfigurationBuilder UseHttpClient(HttpClient client)

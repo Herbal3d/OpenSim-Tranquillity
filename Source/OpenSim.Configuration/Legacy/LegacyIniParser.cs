@@ -71,7 +71,7 @@ public static class LegacyIniParser
                 if (close < 0)
                     throw new IniParseException("Expected section end (])", lineNumber, sourceName);
                 string name = line.Substring(1, close - 1).TrimEnd();
-                current = data.ReplaceSection(name);
+                current = data.GetOrAddSection(name);
                 continue;
             }
 

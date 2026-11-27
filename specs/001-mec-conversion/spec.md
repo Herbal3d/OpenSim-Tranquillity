@@ -139,3 +139,12 @@ A developer gets a service's settings from an injected `IOptions<TOptions>` boun
 - DECISION (default): the `Nini.Config` facade stays public through the next release; deprecate after typed options land.
 - DECISION (default): `Regions/*.ini` stays INI.
 - DECISION (default): live reload is out of scope (`reloadOnChange=false`).
+
+## Decisions (user-confirmed)
+- Case-insensitive keys and sections (changed from Nini).
+- HTTPS-only remote configuration.
+- Duplicate sections are merged.
+- Unresolved `${}` references warn only.
+- XML format stays accepted; migrate to Microsoft.Extensions.Configuration.Xml eventually.
+- `Save` may lose comments for now.
+All are listed in `Docs/Configuration.md` under "Changes from Legacy".
