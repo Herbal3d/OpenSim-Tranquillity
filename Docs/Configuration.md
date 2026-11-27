@@ -5,6 +5,12 @@ Configuration is assembled once, before any service starts, by `OpenSimConfigura
 `IConfigurationRoot` (keys `Section:Key`) and, for existing code, as a Nini-compatible
 `IConfigSource` facade (namespace `Nini.Config`).
 
+## Single entry point (planned, Phase 3)
+
+All hosts will call one function, `HostConfiguration.Build(...)`, once before the host builder is
+created. DI registration (Autofac) and the host only consume the result through `IConfiguration`
+and `IConfigSource`; nothing else reads configuration files.
+
 ## How the configuration is built
 
 Layers are applied in order; later layers override earlier ones.
