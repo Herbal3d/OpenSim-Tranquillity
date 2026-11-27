@@ -58,7 +58,8 @@
 
 ## Phase 7: Host consolidation (P1)
 
-- [ ] T028 [P] Switch RegionServer to the shared builder; remove `ConfigurationLoader.cs`
+- [ ] T027a Add `HostConfiguration.Build(HostConfigurationOptions)` in `OpenSim.Configuration`: the one function that performs all configuration steps and returns `OpenSimConfiguration`
+- [ ] T028 [P] Switch RegionServer `Program.cs` to call `HostConfiguration.Build` once before the host builder; remove file reading from `ConfigureAppConfiguration`, configuration access from Autofac registration, and `ConfigurationLoader.cs`
 - [ ] T029 [P] Switch GridServer to the shared builder; remove `GridServerConfigSource.cs`
 - [ ] T030 [P] Switch MoneyServer (`MoneyServerConfigSource.cs`, `Program.cs`) to the shared builder
 - [ ] T031 [P] Switch `OpenSim.ConsoleClient` and `ServerUtils`/`ServerBase` usages

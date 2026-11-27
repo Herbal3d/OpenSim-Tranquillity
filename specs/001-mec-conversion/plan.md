@@ -70,8 +70,15 @@ Create `OpenSim.Configuration`. Implement the manifest parser, the legacy INI so
 ### Phase 2: Nini-compatible facade
 Implement `IConfigSource`/`IConfig` over MEC with Nini semantics (null on missing section, case-insensitive keys, in-memory `Set` via a top-precedence memory layer, defined `Save` behaviour). Swap the Nini package for the facade; solution compiles unchanged. Run golden and full test suites.
 
-### Phase 3: Host consolidation
-Switch RegionServer, GridServer, MoneyServer and ConsoleClient to the shared builder; delete the duplicate loaders and `LegacyIniConfigSourceAccessor`; register `IConfiguration` and the facade in DI. Add the `--config` command-line parameter.
+### Phase 3: Host consolidation (single configuration entry point)
+Today configuration is spread over three stages in each host `Program.cs`: (1) `ConfigureAppConfiguration` adds ini files to the host `IConfiguration`, (2) `ConfigureContainer`/Autofac registration (`RegisterServices`) reads and adjusts configuration while registering plugins, and (3) `ConfigurationLoader`/`GridServerConfigSource`/`LegacyIniConfigSourceAccessor` re-read files into a Nini source.
+
+Target: one function, `HostConfiguration.Build(HostConfigurationOptions)` (in `OpenSim.Configuration`, a thin wrapper over `OpenSimConfigurationBuilder`), called exactly once at the top of each host `Program.cs` before `Host.CreateDefaultBuilder`. It performs every step: locate manifest/`--config`, read all files and URLs, includes, environment, command line, `${}` resolution, and returns `OpenSimConfiguration` (MEC root plus facade). The host then does only:
+- `builder.ConfigureAppConfiguration(c => c.Sources.Clear(); c.AddConfiguration(cfg.Root))` (no file reading),
+- `services.AddSingleton(cfg)`, `AddSingleton<IConfiguration>`, and `AddSingleton<IConfigSource>(_ => cfg.ToConfigSource())` for the facade,
+- Autofac `ConfigureContainer` registers plugins only and reads configuration solely from injected `IConfiguration`/`IConfigSource`; it never opens files.
+
+Delete `ConfigurationLoader`, `GridServerConfigSource`, `MoneyServerConfigSource` and `LegacyIniConfigSourceAccessor`. Add the `--config` command-line parameter. Success criterion: a repo-wide search finds file reads of configuration in only `OpenSim.Configuration`.
 
 ### Phase 4: Layout migration
 Move config to `config.d/`; update csproj copy rules, Dockerfiles, `compose.yaml`, `compose.mounts.yaml`, packaging, and `RegionLoaderFileSystem`. Provide a legacy manifest and migration notes.
