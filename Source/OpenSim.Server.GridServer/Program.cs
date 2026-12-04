@@ -11,6 +11,8 @@ using System.CommandLine;
 
 using Autofac.Extensions.DependencyInjection;
 using Autofac;
+using Nini.Config;
+using OpenSim.Configuration;
 
 using OpenSim.Framework.Console;
 using OpenSim.Server.Base;
@@ -85,12 +87,10 @@ class Program
             );
         }
          
-        rootCommand.Parse(args).Invoke();
-
-        return 0;
+        return rootCommand.Parse(args).Invoke();
     }
 
-    static void Configure(
+    static int Configure(
         List<string> iniFile, 
         string iniMaster, 
         string iniDirectory, 
@@ -101,32 +101,31 @@ class Program
         if (string.IsNullOrWhiteSpace(logPath))
             logPath = ".";
 
+        OpenSimConfiguration configurationResult;
+        try
+        {
+            var options = new HostConfigurationOptions
+            {
+                Master = string.IsNullOrEmpty(iniMaster) ? "OpenSim.Server.GridServer.ini" : iniMaster,
+                IniDirectory = iniDirectory,
+                Log = message => Console.WriteLine($"[CONFIG]: {message}"),
+            };
+            foreach (string file in iniFile ?? [])
+                options.IniFiles.Add(file);
+            configurationResult = HostConfiguration.Build(options);
+        }
+        catch (Exception e) when (e is IOException or InvalidOperationException or InvalidDataException or HttpRequestException)
+        {
+            Console.Error.WriteLine($"[CONFIG]: Could not load configuration: {e.Message}");
+            return 1;
+        }
+
         IHostBuilder builder = Host.CreateDefaultBuilder();
 
         builder.ConfigureAppConfiguration(configuration =>
         {
-            configuration.AddIniFile(iniMaster, optional: true, reloadOnChange: false);
-
-            foreach (var source in configuration.Sources.OfType<JsonConfigurationSource>())
-            {
-                source.ReloadOnChange = false;
-            }
-
-            foreach (var item in iniFile)
-            {
-                configuration.AddIniFile(item, optional: true, reloadOnChange: false);
-            }
-
-            if (string.IsNullOrEmpty(iniDirectory) is false)
-            {
-                if (Directory.Exists(iniDirectory))
-                {
-                    foreach (var item in Directory.GetFiles(iniDirectory, "*.ini"))
-                    {
-                        configuration.AddIniFile(item, optional: true, reloadOnChange: false);
-                    }
-                }
-            }
+            configuration.Sources.Clear();
+            configuration.AddConfiguration(configurationResult.Root);
         });
 
         builder.UseServiceProviderFactory(new AutofacServiceProviderFactory());
@@ -149,8 +148,8 @@ class Program
             directoryPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "addon-modules");
             RegisterServices.Register(registry, directoryPath);
 
-            var gridConfig = new GridServerConfigSource(iniMaster, iniFile, iniDirectory);
-            registryBuilder.RegisterInstance(gridConfig).AsSelf().SingleInstance();
+            IConfigSource gridConfig = configurationResult.ToConfigSource();
+            registryBuilder.RegisterInstance(gridConfig).As<IConfigSource>().SingleInstance();
 
             var prompt = "GridServer> ";
             ICommandConsole console = null;
@@ -164,7 +163,7 @@ class Program
             else if (consoleType == "local")
                 console = new LocalConsole(prompt);
 
-            serverBase = new HostLifetimeServerBase { Console = console, Config = gridConfig.m_config };
+            serverBase = new HostLifetimeServerBase { Console = console, Config = gridConfig };
             registryBuilder.RegisterInstance<IServerBase>(serverBase).
                 AsImplementedInterfaces().
                 SingleInstance();
@@ -183,6 +182,8 @@ class Program
         })
         .ConfigureServices(services =>
         {
+            services.AddSingleton(configurationResult);
+            services.AddSingleton<IConfiguration>(configurationResult.Root);
 
             // GridServer currently serves all HTTP through the legacy BaseHttpServer
             // (via service connectors), not ASP.NET controllers, so Kestrel/MVC is
@@ -241,5 +242,6 @@ class Program
         serverBase.HostLifetime = GridHost.Services.GetRequiredService<IHostApplicationLifetime>();
 
         GridHost.Run();
+        return 0;
     }
 }

@@ -98,7 +98,6 @@ public class OpenSimBase : RegionApplicationBase, IOpenSimBase
 
     protected ConfigSettings m_configSettings;
 
-    protected ConfigurationLoader m_configLoader;
 
     public ConsoleCommand CreateAccount = null;
 
@@ -161,9 +160,22 @@ public class OpenSimBase : RegionApplicationBase, IOpenSimBase
 
     protected virtual void LoadConfigSettings(IConfigSource configSource)
     {
-        m_configLoader = new ConfigurationLoader();
-        ConfigSource = m_configLoader.LoadConfigSettings(configSource, out m_configSettings, out m_networkServersInfo);
+        // The configuration is already fully built by HostConfiguration; only derive the settings here.
+        ConfigSource = configSource;
         Config = ConfigSource;
+        m_configSettings = new ConfigSettings();
+        m_networkServersInfo = new NetworkServersInfo();
+
+        IConfig startupConfig = configSource.Configs["Startup"];
+        if (startupConfig != null)
+        {
+            m_configSettings.PhysicsEngine = startupConfig.GetString("physics");
+            m_configSettings.MeshEngineName = startupConfig.GetString("meshing");
+            m_configSettings.ClientstackDll
+                = startupConfig.GetString("clientstack_plugin", "OpenSim.Region.ClientStack.LindenUDP.dll");
+        }
+
+        m_networkServersInfo.loadFromConfiguration(configSource);
         ReadExtraConfigSettings();
     }
 

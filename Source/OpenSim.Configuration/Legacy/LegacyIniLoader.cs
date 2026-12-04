@@ -34,6 +34,12 @@ public sealed class LegacyIniLoadOptions
     /// <summary>Optional directory whose <c>*.ini</c> files override everything loaded so far.</summary>
     public string? IniDirectory { get; set; }
 
+    /// <summary>When true a missing master file is skipped instead of failing (the Grid and Money servers always behaved this way).</summary>
+    public bool MasterOptional { get; set; }
+
+    /// <summary>When true, finding no file at all yields empty data instead of an error.</summary>
+    public bool AllowNoSources { get; set; }
+
     public IncludeBase IncludeBase { get; set; } = IncludeBase.ConfigDirectory;
 
     public UrlConfigLoaderOptions Url { get; } = new();
@@ -86,9 +92,11 @@ public sealed class LegacyIniLoader
         if (!string.IsNullOrWhiteSpace(_options.Master))
         {
             string master = Resolve(_options.Master);
-            if (!UrlConfigLoader.IsHttpUri(master) && !File.Exists(master))
+            bool missing = !UrlConfigLoader.IsHttpUri(master) && !File.Exists(master);
+            if (missing && !_options.MasterOptional)
                 throw new FileNotFoundException($"Master ini file not found: {master}", master);
-            sources.Add(master);
+            if (!missing)
+                sources.Add(master);
         }
 
         foreach (string file in _options.IniFiles)
@@ -129,7 +137,7 @@ public sealed class LegacyIniLoader
             }
         }
 
-        if (!loadedAny)
+        if (!loadedAny && !_options.AllowNoSources)
             throw new InvalidOperationException("Could not load any configuration");
 
         return result;

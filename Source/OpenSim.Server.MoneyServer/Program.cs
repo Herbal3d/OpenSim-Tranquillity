@@ -11,6 +11,8 @@ using System.CommandLine;
 
 using Autofac.Extensions.DependencyInjection;
 using Autofac;
+using Nini.Config;
+using OpenSim.Configuration;
 
 using OpenSim.Server.Base;
 using OpenSim.Server.Base.Hosting;
@@ -83,13 +85,29 @@ class Program
             );
         }
          
-        rootCommand.Parse(args).Invoke();
-
-        return 0;
+        return rootCommand.Parse(args).Invoke();
     }
 
-    static void Configure(ServerStartupOptions options)
+    static int Configure(ServerStartupOptions options)
     {
+        OpenSimConfiguration configurationResult;
+        try
+        {
+            var hostOptions = new HostConfigurationOptions
+            {
+                Master = options.IniMaster,
+                IniDirectory = options.IniDirectory,
+                Log = message => Console.WriteLine($"[CONFIG]: {message}"),
+            };
+            foreach (string file in options.IniFiles ?? [])
+                hostOptions.IniFiles.Add(file);
+            configurationResult = HostConfiguration.Build(hostOptions);
+        }
+        catch (Exception e) when (e is IOException or InvalidOperationException or InvalidDataException or HttpRequestException)
+        {
+            Console.Error.WriteLine($"[CONFIG]: Could not load configuration: {e.Message}");
+            return 1;
+        }
         
         string logPath = Environment.GetEnvironmentVariable("LOGDIR");
         if (string.IsNullOrWhiteSpace(logPath))
@@ -98,7 +116,7 @@ class Program
         IHostBuilder builder = Host.CreateDefaultBuilder();
 
         // Transitional bridge for services that still require Nini IConfigSource.
-        ILegacyConfigSourceAccessor legacyConfigAccessor = new LegacyIniConfigSourceAccessor(options);
+        ILegacyConfigSourceAccessor legacyConfigAccessor = new ConfigSourceAccessor(configurationResult.ToConfigSource());
 
         // Transitional bridge for static MainConsole usage.
         IConsoleContext consoleContext = new ConsoleContext(new ConsoleFactory().Create(options.ConsoleType, "MoneyServer> "));
@@ -113,13 +131,8 @@ class Program
 
         builder.ConfigureAppConfiguration(configuration =>
         {
-
-            foreach (var source in configuration.Sources.OfType<JsonConfigurationSource>())
-            {
-                source.ReloadOnChange = false;
-            }
-            
-            configuration.AddOpenSimIniFiles(options);
+            configuration.Sources.Clear();
+            configuration.AddConfiguration(configurationResult.Root);
         });
 
         builder.UseServiceProviderFactory(new AutofacServiceProviderFactory());
@@ -160,6 +173,8 @@ class Program
         })
         .ConfigureServices(services =>
         {
+            services.AddSingleton(configurationResult);
+            services.AddSingleton<IConfiguration>(configurationResult.Root);
             services.AddControllers().AddControllersAsServices();
             services.AddSingleton<IProcessSetupService, ProcessSetupService>();
             services.AddSingleton<IPidFileManager, PidFileManager>();
@@ -207,5 +222,6 @@ class Program
         serverBase.HostLifetime = MoneyHost.Services.GetRequiredService<IHostApplicationLifetime>();
 
         MoneyHost.Run();
+        return 0;
     }
 }

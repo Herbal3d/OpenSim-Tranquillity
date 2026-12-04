@@ -18,6 +18,8 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 
+using Nini.Config;
+using OpenSim.Configuration;
 using OpenSim.Framework;
 using OpenSim.Server.Base;
 using OpenSim.Server.Base.Hosting;
@@ -105,13 +107,49 @@ public static class Program
             );
         }
 
-        rootCommand.Parse(args).Invoke();
-
-        return 0;
+        return rootCommand.Parse(args).Invoke();
     }
 
 
-    static void Configure(
+    /// <summary>
+    /// Builds the whole RegionServer configuration in one call. The parsed command line becomes the
+    /// highest-precedence <c>[Startup]</c> values, which is what the legacy loader read back from its
+    /// argument source.
+    /// </summary>
+    internal static OpenSimConfiguration BuildConfiguration(
+        List<string> iniFile, string iniMaster, string iniDirectory, string consoleType, bool background)
+    {
+        var options = new HostConfigurationOptions
+        {
+            Master = iniMaster,
+            MasterOptional = false,
+            DefaultIniFile = "OpenSim.ini",
+            IniDirectory = iniDirectory,
+            BaseDirectory = Util.configDir(),
+            AllowNoSources = false,
+            Log = message => Console.WriteLine($"[CONFIG]: {message}"),
+        };
+        foreach (string file in iniFile ?? [])
+            options.IniFiles.Add(file);
+
+        options.EnsureSections.Add("Startup");
+        options.EnsureSections.Add("StandAlone");
+        options.EnsureSections.Add("Network");
+
+        if (!string.IsNullOrWhiteSpace(iniMaster))
+            options.Overrides["Startup:inimaster"] = iniMaster;
+        if (!string.IsNullOrWhiteSpace(iniDirectory))
+            options.Overrides["Startup:inidirectory"] = iniDirectory;
+        if (!string.IsNullOrWhiteSpace(consoleType))
+            options.Overrides["Startup:console"] = consoleType;
+        options.Overrides["Startup:background"] = background ? "true" : "false";
+        for (int i = 0; i < options.IniFiles.Count; i++)
+            options.Overrides[i == 0 ? "Startup:inifile" : $"Startup:inifile{i + 1}"] = options.IniFiles[i];
+
+        return HostConfiguration.Build(options);
+    }
+
+    static int Configure(
         string[] args,
         List<string> iniFile,
         string iniMaster,
@@ -127,33 +165,24 @@ public static class Program
         if (string.IsNullOrWhiteSpace(logPath))
             logPath = ".";
 
+        OpenSimConfiguration configurationResult;
+        try
+        {
+            configurationResult = BuildConfiguration(iniFile, iniMaster, iniDirectory, consoleType, background);
+        }
+        catch (Exception e) when (e is IOException or InvalidOperationException or InvalidDataException or HttpRequestException)
+        {
+            Console.Error.WriteLine($"[CONFIG]: Could not load configuration: {e.Message}");
+            return 1;
+        }
+
         IHostBuilder builder = Host.CreateDefaultBuilder();
 
+        // The host configuration is the single, already-built result; no file is read below.
         builder.ConfigureAppConfiguration(configuration =>
         {
-
-            foreach (var source in configuration.Sources.OfType<JsonConfigurationSource>())
-            {
-                source.ReloadOnChange = false;
-            }
-            
-            configuration.AddIniFile(iniMaster, optional: true, reloadOnChange: false);
-
-            foreach (var item in iniFile)
-            {
-                configuration.AddIniFile(item, optional: true, reloadOnChange: false);
-            }
-
-            if (string.IsNullOrEmpty(iniDirectory) is false)
-            {
-                if (Directory.Exists(iniDirectory))
-                {
-                    foreach (var item in Directory.GetFiles(iniDirectory, "*.ini"))
-                    {
-                        configuration.AddIniFile(item, optional: true, reloadOnChange: false);
-                    }
-                }
-            }
+            configuration.Sources.Clear();
+            configuration.AddConfiguration(configurationResult.Root);
         });
 
         builder.UseServiceProviderFactory(new AutofacServiceProviderFactory());
@@ -185,6 +214,9 @@ public static class Program
         })
         .ConfigureServices(services =>
         {
+            services.AddSingleton(configurationResult);
+            services.AddSingleton<IConfiguration>(configurationResult.Root);
+            services.AddSingleton<IConfigSource>(_ => configurationResult.ToConfigSource());
             services.AddSingleton(new RegionHostOptions(iniFile, iniMaster, iniDirectory, consoleType, background));
             services.AddSingleton<IProcessSetupService, ProcessSetupService>();
             services.AddSingleton<IStartupFailureCoordinator, StartupFailureCoordinator>();
@@ -203,5 +235,6 @@ public static class Program
         RegionHost = builder.Build();
 
         RegionHost.Run();
+        return 0;
     }
 }
