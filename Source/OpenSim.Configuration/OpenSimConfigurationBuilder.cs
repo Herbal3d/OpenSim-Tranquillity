@@ -192,6 +192,12 @@ public sealed class OpenSimConfigurationBuilder
         return this;
     }
 
+    /// <summary>
+    /// When true (the default) every key in an <c>[Environment]</c> section is replaced by the value of the
+    /// environment variable of that name (empty if unset), as the legacy servers did, before <c>${}</c> resolution.
+    /// </summary>
+    public bool ImportEnvironmentSection { get; set; } = true;
+
     public OpenSimConfiguration Build()
     {
         _sources.Clear();
@@ -200,6 +206,12 @@ public sealed class OpenSimConfigurationBuilder
         IniData merged = new(Comparer, Comparer);
         foreach (Func<IniData> layer in _layers)
             merged.Merge(layer());
+
+        if (ImportEnvironmentSection && merged.GetSection("Environment") is { } environment)
+        {
+            foreach (string key in environment.Values.Keys.ToList())
+                environment.Values[key] = Environment.GetEnvironmentVariable(key) ?? string.Empty;
+        }
 
         new ReferenceResolver(UnresolvedReferences, Log).Resolve(merged);
 

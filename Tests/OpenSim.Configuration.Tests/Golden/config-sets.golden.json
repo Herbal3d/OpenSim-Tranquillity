@@ -172,6 +172,14 @@
           "v": "InWorldz.Phlox"
         },
         {
+          "k": "ScriptEngineChoice",
+          "v": "true"
+        },
+        {
+          "k": "ScriptEngineChoiceNoMod",
+          "v": "false"
+        },
+        {
           "k": "enableflyslow",
           "v": "false"
         },
@@ -481,6 +489,10 @@
         },
         {
           "k": "Cap_GroupMemberData",
+          "v": "localhost"
+        },
+        {
+          "k": "Cap_GroupAPIv1",
           "v": "localhost"
         },
         {
@@ -1144,11 +1156,11 @@
         },
         {
           "k": "MaxBodyPairs",
-          "v": "65536"
+          "v": "0"
         },
         {
           "k": "MaxContactConstraints",
-          "v": "16384"
+          "v": "0"
         },
         {
           "k": "ScaleCapsWithArea",
@@ -1714,6 +1726,10 @@
         {
           "k": "MessageOnlineUsersOnly",
           "v": "false"
+        },
+        {
+          "k": "ConnectionString",
+          "v": "URI=file:groups.db"
         }
       ]
     },
@@ -1854,6 +1870,55 @@
         {
           "k": "MaxStringSpace",
           "v": "0"
+        }
+      ]
+    },
+    {
+      "name": "AssetCache",
+      "keys": [
+        {
+          "k": "CacheDirectory",
+          "v": "./assetcache"
+        },
+        {
+          "k": "LogLevel",
+          "v": "0"
+        },
+        {
+          "k": "HitRateDisplay",
+          "v": "100"
+        },
+        {
+          "k": "MemoryCacheEnabled",
+          "v": "false"
+        },
+        {
+          "k": "MemoryCacheTimeout",
+          "v": ".016"
+        },
+        {
+          "k": "UpdateFileTimeOnCacheHit",
+          "v": "false"
+        },
+        {
+          "k": "NegativeCacheEnabled",
+          "v": "true"
+        },
+        {
+          "k": "NegativeCacheTimeout",
+          "v": "120"
+        },
+        {
+          "k": "FileCacheEnabled",
+          "v": "true"
+        },
+        {
+          "k": "FileCacheTimeout",
+          "v": "48"
+        },
+        {
+          "k": "FileCleanupTimer",
+          "v": "0.0"
         }
       ]
     },
@@ -2060,12 +2125,12 @@
           "v": "true"
         },
         {
-          "k": "AssetCaching",
-          "v": "FlotsamAssetCache"
+          "k": "AppearanceServiceInConnector",
+          "v": "true"
         },
         {
-          "k": "Include-FlotsamCache",
-          "v": "config-include/FlotsamCache.ini"
+          "k": "AssetCaching",
+          "v": "FlotsamAssetCache"
         }
       ]
     },
@@ -2165,6 +2230,15 @@
         {
           "k": "ConnectionString",
           "v": "URI=file:avatars.db"
+        }
+      ]
+    },
+    {
+      "name": "AppearanceService",
+      "keys": [
+        {
+          "k": "LocalServiceModule",
+          "v": "OpenSim.Services.AvatarService.dll:AppearanceService"
         }
       ]
     },
@@ -2281,6 +2355,10 @@
         {
           "k": "LocalServiceModule",
           "v": "OpenSim.Services.LLLoginService.dll:LLLoginService"
+        },
+        {
+          "k": "AgentAppearanceServiceURL",
+          "v": "http://127.0.0.1:9000/"
         },
         {
           "k": "UserAccountService",
@@ -2676,6 +2754,10 @@
           "v": "ESTATE_MANAGER,ESTATE_OWNER"
         },
         {
+          "k": "Allow_osSetScriptEngine",
+          "v": "ESTATE_MANAGER,ESTATE_OWNER"
+        },
+        {
           "k": "Allow_osForceCreateLink",
           "v": "ESTATE_MANAGER,ESTATE_OWNER"
         },
@@ -2713,11 +2795,11 @@
         },
         {
           "k": "Allow_osWindVolumeCreate",
-          "v": "ESTATE_MANAGER,ESTATE_OWNER"
+          "v": "ESTATE_MANAGER,ESTATE_OWNER,GOD"
         },
         {
           "k": "Allow_osWindVolumeRemove",
-          "v": "ESTATE_MANAGER,ESTATE_OWNER"
+          "v": "ESTATE_MANAGER,ESTATE_OWNER,GOD"
         },
         {
           "k": "Allow_osMatchString",
@@ -3021,59 +3103,6 @@
           "v": "OpenSim.Services.AuthenticationService.dll:PasswordAuthenticationService"
         }
       ]
-    },
-    {
-      "name": "AssetCache",
-      "keys": [
-        {
-          "k": "CacheDirectory",
-          "v": "./assetcache"
-        },
-        {
-          "k": "LogLevel",
-          "v": "0"
-        },
-        {
-          "k": "HitRateDisplay",
-          "v": "100"
-        },
-        {
-          "k": "MemoryCacheEnabled",
-          "v": "false"
-        },
-        {
-          "k": "UpdateFileTimeOnCacheHit",
-          "v": "false"
-        },
-        {
-          "k": "NegativeCacheEnabled",
-          "v": "true"
-        },
-        {
-          "k": "NegativeCacheTimeout",
-          "v": "120"
-        },
-        {
-          "k": "NegativeCacheSliding",
-          "v": "false"
-        },
-        {
-          "k": "FileCacheEnabled",
-          "v": "true"
-        },
-        {
-          "k": "MemoryCacheTimeout",
-          "v": ".016"
-        },
-        {
-          "k": "FileCacheTimeout",
-          "v": "48"
-        },
-        {
-          "k": "FileCleanupTimer",
-          "v": "0.0"
-        }
-      ]
     }
   ],
   "StandaloneHypergrid": [
@@ -3247,6 +3276,14 @@
         {
           "k": "DefaultScriptEngine",
           "v": "InWorldz.Phlox"
+        },
+        {
+          "k": "ScriptEngineChoice",
+          "v": "true"
+        },
+        {
+          "k": "ScriptEngineChoiceNoMod",
+          "v": "false"
         },
         {
           "k": "enableflyslow",
@@ -3562,6 +3599,10 @@
         },
         {
           "k": "Cap_GroupMemberData",
+          "v": "localhost"
+        },
+        {
+          "k": "Cap_GroupAPIv1",
           "v": "localhost"
         },
         {
@@ -4233,11 +4274,11 @@
         },
         {
           "k": "MaxBodyPairs",
-          "v": "65536"
+          "v": "0"
         },
         {
           "k": "MaxContactConstraints",
-          "v": "16384"
+          "v": "0"
         },
         {
           "k": "ScaleCapsWithArea",
@@ -4803,6 +4844,10 @@
         {
           "k": "MessageOnlineUsersOnly",
           "v": "false"
+        },
+        {
+          "k": "ConnectionString",
+          "v": "URI=file:groups.db"
         }
       ]
     },
@@ -4943,6 +4988,55 @@
         {
           "k": "MaxStringSpace",
           "v": "0"
+        }
+      ]
+    },
+    {
+      "name": "AssetCache",
+      "keys": [
+        {
+          "k": "CacheDirectory",
+          "v": "./assetcache"
+        },
+        {
+          "k": "LogLevel",
+          "v": "0"
+        },
+        {
+          "k": "HitRateDisplay",
+          "v": "100"
+        },
+        {
+          "k": "MemoryCacheEnabled",
+          "v": "false"
+        },
+        {
+          "k": "MemoryCacheTimeout",
+          "v": ".016"
+        },
+        {
+          "k": "UpdateFileTimeOnCacheHit",
+          "v": "false"
+        },
+        {
+          "k": "NegativeCacheEnabled",
+          "v": "true"
+        },
+        {
+          "k": "NegativeCacheTimeout",
+          "v": "120"
+        },
+        {
+          "k": "FileCacheEnabled",
+          "v": "true"
+        },
+        {
+          "k": "FileCacheTimeout",
+          "v": "48"
+        },
+        {
+          "k": "FileCleanupTimer",
+          "v": "0.0"
         }
       ]
     },
@@ -5197,12 +5291,12 @@
           "v": "true"
         },
         {
-          "k": "AssetCaching",
-          "v": "FlotsamAssetCache"
+          "k": "AppearanceServiceInConnector",
+          "v": "true"
         },
         {
-          "k": "Include-FlotsamCache",
-          "v": "config-include/FlotsamCache.ini"
+          "k": "AssetCaching",
+          "v": "FlotsamAssetCache"
         }
       ]
     },
@@ -5285,6 +5379,15 @@
         {
           "k": "ConnectionString",
           "v": "URI=file:avatars.db"
+        }
+      ]
+    },
+    {
+      "name": "AppearanceService",
+      "keys": [
+        {
+          "k": "LocalServiceModule",
+          "v": "OpenSim.Services.AvatarService.dll:AppearanceService"
         }
       ]
     },
@@ -5418,6 +5521,10 @@
         {
           "k": "LocalServiceModule",
           "v": "OpenSim.Services.LLLoginService.dll:LLLoginService"
+        },
+        {
+          "k": "AgentAppearanceServiceURL",
+          "v": "http://127.0.0.1:9000/"
         },
         {
           "k": "UserAccountService",
@@ -5991,6 +6098,10 @@
           "v": "ESTATE_MANAGER,ESTATE_OWNER"
         },
         {
+          "k": "Allow_osSetScriptEngine",
+          "v": "ESTATE_MANAGER,ESTATE_OWNER"
+        },
+        {
           "k": "Allow_osForceCreateLink",
           "v": "ESTATE_MANAGER,ESTATE_OWNER"
         },
@@ -6028,11 +6139,11 @@
         },
         {
           "k": "Allow_osWindVolumeCreate",
-          "v": "ESTATE_MANAGER,ESTATE_OWNER"
+          "v": "ESTATE_MANAGER,ESTATE_OWNER,GOD"
         },
         {
           "k": "Allow_osWindVolumeRemove",
-          "v": "ESTATE_MANAGER,ESTATE_OWNER"
+          "v": "ESTATE_MANAGER,ESTATE_OWNER,GOD"
         },
         {
           "k": "Allow_osMatchString",
@@ -6314,59 +6425,6 @@
           "v": "OpenSim.Services.AuthenticationService.dll:PasswordAuthenticationService"
         }
       ]
-    },
-    {
-      "name": "AssetCache",
-      "keys": [
-        {
-          "k": "CacheDirectory",
-          "v": "./assetcache"
-        },
-        {
-          "k": "LogLevel",
-          "v": "0"
-        },
-        {
-          "k": "HitRateDisplay",
-          "v": "100"
-        },
-        {
-          "k": "MemoryCacheEnabled",
-          "v": "false"
-        },
-        {
-          "k": "UpdateFileTimeOnCacheHit",
-          "v": "false"
-        },
-        {
-          "k": "NegativeCacheEnabled",
-          "v": "true"
-        },
-        {
-          "k": "NegativeCacheTimeout",
-          "v": "120"
-        },
-        {
-          "k": "NegativeCacheSliding",
-          "v": "false"
-        },
-        {
-          "k": "FileCacheEnabled",
-          "v": "true"
-        },
-        {
-          "k": "MemoryCacheTimeout",
-          "v": ".016"
-        },
-        {
-          "k": "FileCacheTimeout",
-          "v": "48"
-        },
-        {
-          "k": "FileCleanupTimer",
-          "v": "0.0"
-        }
-      ]
     }
   ],
   "Grid": [
@@ -6540,6 +6598,14 @@
         {
           "k": "DefaultScriptEngine",
           "v": "InWorldz.Phlox"
+        },
+        {
+          "k": "ScriptEngineChoice",
+          "v": "true"
+        },
+        {
+          "k": "ScriptEngineChoiceNoMod",
+          "v": "false"
         },
         {
           "k": "enableflyslow",
@@ -6851,6 +6917,10 @@
         },
         {
           "k": "Cap_GroupMemberData",
+          "v": "localhost"
+        },
+        {
+          "k": "Cap_GroupAPIv1",
           "v": "localhost"
         },
         {
@@ -7514,11 +7584,11 @@
         },
         {
           "k": "MaxBodyPairs",
-          "v": "65536"
+          "v": "0"
         },
         {
           "k": "MaxContactConstraints",
-          "v": "16384"
+          "v": "0"
         },
         {
           "k": "ScaleCapsWithArea",
@@ -8084,6 +8154,10 @@
         {
           "k": "MessageOnlineUsersOnly",
           "v": "false"
+        },
+        {
+          "k": "ConnectionString",
+          "v": "URI=file:groups.db"
         }
       ]
     },
@@ -8224,6 +8298,55 @@
         {
           "k": "MaxStringSpace",
           "v": "0"
+        }
+      ]
+    },
+    {
+      "name": "AssetCache",
+      "keys": [
+        {
+          "k": "CacheDirectory",
+          "v": "./assetcache"
+        },
+        {
+          "k": "LogLevel",
+          "v": "0"
+        },
+        {
+          "k": "HitRateDisplay",
+          "v": "100"
+        },
+        {
+          "k": "MemoryCacheEnabled",
+          "v": "false"
+        },
+        {
+          "k": "MemoryCacheTimeout",
+          "v": ".016"
+        },
+        {
+          "k": "UpdateFileTimeOnCacheHit",
+          "v": "false"
+        },
+        {
+          "k": "NegativeCacheEnabled",
+          "v": "true"
+        },
+        {
+          "k": "NegativeCacheTimeout",
+          "v": "120"
+        },
+        {
+          "k": "FileCacheEnabled",
+          "v": "true"
+        },
+        {
+          "k": "FileCacheTimeout",
+          "v": "48"
+        },
+        {
+          "k": "FileCleanupTimer",
+          "v": "0.0"
         }
       ]
     },
@@ -8436,10 +8559,6 @@
         {
           "k": "AssetCaching",
           "v": "FlotsamAssetCache"
-        },
-        {
-          "k": "Include-FlotsamCache",
-          "v": "config-include/FlotsamCache.ini"
         }
       ]
     },
@@ -8835,6 +8954,10 @@
           "v": "ESTATE_MANAGER,ESTATE_OWNER"
         },
         {
+          "k": "Allow_osSetScriptEngine",
+          "v": "ESTATE_MANAGER,ESTATE_OWNER"
+        },
+        {
           "k": "Allow_osForceCreateLink",
           "v": "ESTATE_MANAGER,ESTATE_OWNER"
         },
@@ -8872,11 +8995,11 @@
         },
         {
           "k": "Allow_osWindVolumeCreate",
-          "v": "ESTATE_MANAGER,ESTATE_OWNER"
+          "v": "ESTATE_MANAGER,ESTATE_OWNER,GOD"
         },
         {
           "k": "Allow_osWindVolumeRemove",
-          "v": "ESTATE_MANAGER,ESTATE_OWNER"
+          "v": "ESTATE_MANAGER,ESTATE_OWNER,GOD"
         },
         {
           "k": "Allow_osMatchString",
@@ -9266,59 +9389,6 @@
           "v": "http://127.0.0.1:8003"
         }
       ]
-    },
-    {
-      "name": "AssetCache",
-      "keys": [
-        {
-          "k": "CacheDirectory",
-          "v": "./assetcache"
-        },
-        {
-          "k": "LogLevel",
-          "v": "0"
-        },
-        {
-          "k": "HitRateDisplay",
-          "v": "100"
-        },
-        {
-          "k": "MemoryCacheEnabled",
-          "v": "false"
-        },
-        {
-          "k": "UpdateFileTimeOnCacheHit",
-          "v": "false"
-        },
-        {
-          "k": "NegativeCacheEnabled",
-          "v": "true"
-        },
-        {
-          "k": "NegativeCacheTimeout",
-          "v": "120"
-        },
-        {
-          "k": "NegativeCacheSliding",
-          "v": "false"
-        },
-        {
-          "k": "FileCacheEnabled",
-          "v": "true"
-        },
-        {
-          "k": "MemoryCacheTimeout",
-          "v": ".016"
-        },
-        {
-          "k": "FileCacheTimeout",
-          "v": "48"
-        },
-        {
-          "k": "FileCleanupTimer",
-          "v": "0.0"
-        }
-      ]
     }
   ],
   "GridHypergrid": [
@@ -9492,6 +9562,14 @@
         {
           "k": "DefaultScriptEngine",
           "v": "InWorldz.Phlox"
+        },
+        {
+          "k": "ScriptEngineChoice",
+          "v": "true"
+        },
+        {
+          "k": "ScriptEngineChoiceNoMod",
+          "v": "false"
         },
         {
           "k": "enableflyslow",
@@ -9807,6 +9885,10 @@
         },
         {
           "k": "Cap_GroupMemberData",
+          "v": "localhost"
+        },
+        {
+          "k": "Cap_GroupAPIv1",
           "v": "localhost"
         },
         {
@@ -10478,11 +10560,11 @@
         },
         {
           "k": "MaxBodyPairs",
-          "v": "65536"
+          "v": "0"
         },
         {
           "k": "MaxContactConstraints",
-          "v": "16384"
+          "v": "0"
         },
         {
           "k": "ScaleCapsWithArea",
@@ -11048,6 +11130,10 @@
         {
           "k": "MessageOnlineUsersOnly",
           "v": "false"
+        },
+        {
+          "k": "ConnectionString",
+          "v": "URI=file:groups.db"
         }
       ]
     },
@@ -11188,6 +11274,55 @@
         {
           "k": "MaxStringSpace",
           "v": "0"
+        }
+      ]
+    },
+    {
+      "name": "AssetCache",
+      "keys": [
+        {
+          "k": "CacheDirectory",
+          "v": "./assetcache"
+        },
+        {
+          "k": "LogLevel",
+          "v": "0"
+        },
+        {
+          "k": "HitRateDisplay",
+          "v": "100"
+        },
+        {
+          "k": "MemoryCacheEnabled",
+          "v": "false"
+        },
+        {
+          "k": "MemoryCacheTimeout",
+          "v": ".016"
+        },
+        {
+          "k": "UpdateFileTimeOnCacheHit",
+          "v": "false"
+        },
+        {
+          "k": "NegativeCacheEnabled",
+          "v": "true"
+        },
+        {
+          "k": "NegativeCacheTimeout",
+          "v": "120"
+        },
+        {
+          "k": "FileCacheEnabled",
+          "v": "true"
+        },
+        {
+          "k": "FileCacheTimeout",
+          "v": "48"
+        },
+        {
+          "k": "FileCleanupTimer",
+          "v": "0.0"
         }
       ]
     },
@@ -11436,10 +11571,6 @@
         {
           "k": "AssetCaching",
           "v": "FlotsamAssetCache"
-        },
-        {
-          "k": "Include-FlotsamCache",
-          "v": "config-include/FlotsamCache.ini"
         }
       ]
     },
@@ -11873,6 +12004,10 @@
           "v": "ESTATE_MANAGER,ESTATE_OWNER"
         },
         {
+          "k": "Allow_osSetScriptEngine",
+          "v": "ESTATE_MANAGER,ESTATE_OWNER"
+        },
+        {
           "k": "Allow_osForceCreateLink",
           "v": "ESTATE_MANAGER,ESTATE_OWNER"
         },
@@ -11910,11 +12045,11 @@
         },
         {
           "k": "Allow_osWindVolumeCreate",
-          "v": "ESTATE_MANAGER,ESTATE_OWNER"
+          "v": "ESTATE_MANAGER,ESTATE_OWNER,GOD"
         },
         {
           "k": "Allow_osWindVolumeRemove",
-          "v": "ESTATE_MANAGER,ESTATE_OWNER"
+          "v": "ESTATE_MANAGER,ESTATE_OWNER,GOD"
         },
         {
           "k": "Allow_osMatchString",
@@ -12289,59 +12424,6 @@
         {
           "k": "ExperienceServerURI",
           "v": "http://127.0.0.1:8003"
-        }
-      ]
-    },
-    {
-      "name": "AssetCache",
-      "keys": [
-        {
-          "k": "CacheDirectory",
-          "v": "./assetcache"
-        },
-        {
-          "k": "LogLevel",
-          "v": "0"
-        },
-        {
-          "k": "HitRateDisplay",
-          "v": "100"
-        },
-        {
-          "k": "MemoryCacheEnabled",
-          "v": "false"
-        },
-        {
-          "k": "UpdateFileTimeOnCacheHit",
-          "v": "false"
-        },
-        {
-          "k": "NegativeCacheEnabled",
-          "v": "true"
-        },
-        {
-          "k": "NegativeCacheTimeout",
-          "v": "120"
-        },
-        {
-          "k": "NegativeCacheSliding",
-          "v": "false"
-        },
-        {
-          "k": "FileCacheEnabled",
-          "v": "true"
-        },
-        {
-          "k": "MemoryCacheTimeout",
-          "v": ".016"
-        },
-        {
-          "k": "FileCacheTimeout",
-          "v": "48"
-        },
-        {
-          "k": "FileCleanupTimer",
-          "v": "0.0"
         }
       ]
     }
