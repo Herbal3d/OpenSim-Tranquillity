@@ -71,9 +71,15 @@ namespace OpenSim.Region.PhysicsModules.Jolt
         // Where the diagnostics assembly is looked for: the folder of this assembly. A seam for tests.
         internal static Func<string> DiagnosticsFolder = JoltDiagnosticsLoader.ModuleFolder;
 
-        /// <summary>True when [Jolt] TestCommands is set; false (the default) leaves the test commands out.</summary>
-        internal static bool TestCommandsEnabled(IConfigSource source)
-            => source?.Configs["Jolt"]?.GetBoolean("TestCommands", false) ?? false;
+        /// <summary>
+        /// True when [Jolt] TestCommands is set; false (the default) leaves the test commands out. A value other than
+        /// true or false adds a line to <paramref name="warnings"/> and keeps them out, as JoltConfig does for its keys.
+        /// </summary>
+        internal static bool TestCommandsEnabled(IConfigSource source, List<string> warnings = null)
+        {
+            IConfig cfg = source?.Configs[JoltConfig.Section];
+            return cfg != null && JoltConfig.B(cfg, "TestCommands", false, warnings);
+        }
 
         // The [Jolt] section, parsed once in Initialise. The defaults reproduce the earlier hardcoded constants.
         private JoltConfig _joltConfig = new JoltConfig();
@@ -165,6 +171,78 @@ namespace OpenSim.Region.PhysicsModules.Jolt
         // The clock new vehicle controllers read (motor reset and spike checks). Null in a region, where
         // they read the wall clock; the test harness sets a simulated one so it can step faster than real time.
         internal Func<DateTime> VehicleClock;
+        // The clock the hold of an arriving avatar's velocity is measured on (PhysicsBackendSettings.ArrivalClock). Null
+        // is the wall clock; the tests set their own before the region is initialised.
+        internal TimeProvider AvatarArrivalClock;
+
+        // The clock (seconds) an arriving object's sample age is counted on from the moment it is handed to its prim
+        // (JoltPrim.CrossedIn) until its first heartbeat here has run: this process's own monotonic clock. Tests set theirs.
+        internal Func<double> ArrivalClock = () => System.Diagnostics.Stopwatch.GetTimestamp() / (double)System.Diagnostics.Stopwatch.Frequency;
+
+        // The physics time the step report being drained covers: one step on the single-step path, all of the heartbeat's
+        // steps when substepping (only the last one is reported). The drain's own step length is the heartbeat's there.
+        internal double DrainCoversSeconds { get; private set; }
+
+        // Prims that crossed in and wait for the end of their first heartbeat here (JoltPrim.FinishArrival)
+        private readonly List<JoltPrim> _arrivals = new List<JoltPrim>();
+
+        internal void NoteArrival(JoltPrim prim)
+        {
+            lock (_arrivals)
+            {
+                if (!_arrivals.Contains(prim))
+                    _arrivals.Add(prim);
+            }
+        }
+
+        // The arrivals this heartbeat handles, taken before the linkset drain: an object is linked before its engine is told
+        // it crossed in, so the drain that follows has welded each of these. One that comes in later waits for the next.
+        private JoltPrim[] ArrivalsSoFar()
+        {
+            lock (_arrivals)
+                return _arrivals.Count == 0 ? Array.Empty<JoltPrim>() : _arrivals.ToArray();
+        }
+
+        // Before a heartbeat's steps: the cut an arriving prim was given is swept from where it was placed, and added when
+        // nothing is in that way (JoltPrim.CheckArrivalCut)
+        private void CheckArrivalCuts(JoltPrim[] pending)
+        {
+            foreach (JoltPrim prim in pending)
+            {
+                try
+                {
+                    prim.CheckArrivalCut();
+                }
+                catch (Exception e)
+                {
+                    m_log.LogError(e, $"{LogHeader} checking the way of the arrived prim {prim.LocalID} failed: {e.Message}");
+                }
+            }
+        }
+
+        // At the end of a heartbeat, after all of its steps: each arrival that has been stepped is moved back (or on) to
+        // where the time that has really passed since its sample puts it.
+        private void FinishArrivals(JoltPrim[] pending)
+        {
+            foreach (JoltPrim prim in pending)
+            {
+                bool done;
+                try
+                {
+                    done = prim.FinishArrival();
+                }
+                catch (Exception e)
+                {
+                    m_log.LogError(e, $"{LogHeader} placing the arrived prim {prim.LocalID} failed: {e.Message}");
+                    done = true;
+                }
+                if (done)
+                {
+                    lock (_arrivals)
+                        _arrivals.Remove(prim);
+                }
+            }
+        }
 
         // [Jolt] PhysicsStepRate: null = one backend step per heartbeat (PhysicsStepRate = 0). Otherwise each heartbeat runs
         // the steps this accumulator hands out, each 1 / rate seconds long. Set once, in InitialiseRegion.
@@ -359,7 +437,8 @@ namespace OpenSim.Region.PhysicsModules.Jolt
                         throw new System.Exception("Invalid physics meshing option for Jolt");
                     }
 
-                    m_testCommands = TestCommandsEnabled(source);
+                    var warnings = new List<string>();
+                    m_testCommands = TestCommandsEnabled(source, warnings);
                     if (m_testCommands)
                     {
                         // The test commands live in their own assembly, which is not shipped with the region server.
@@ -367,7 +446,6 @@ namespace OpenSim.Region.PhysicsModules.Jolt
                         _diagnostics?.Attach(this);
                     }
 
-                    var warnings = new List<string>();
                     JoltConfig joltConfig = JoltConfig.FromConfig(source, warnings);
                     foreach (string w in warnings)
                         m_log.LogWarning($"{LogHeader} {w}");
@@ -463,6 +541,9 @@ namespace OpenSim.Region.PhysicsModules.Jolt
         /// <summary>TEST-ONLY: run on the new backend before it is initialised, so a test can make Initialize fail.</summary>
         internal Action<JoltPhysicsBackend> BackendCreatedForTest;
 
+        /// <summary>The sleep velocity threshold this region's backend was given (m/s).</summary>
+        internal float SleepVelocityThresholdInUse { get; private set; }
+
         private void InitialiseRegion(uint sizeX, uint sizeY, int objectCapacity, int agentCapacity,
             RequestAssetDelegate requestAsset, Func<float[]> heightMap, Func<float> waterHeight, float heartbeatSeconds)
         {
@@ -485,10 +566,16 @@ namespace OpenSim.Region.PhysicsModules.Jolt
                 m_log.LogInformation($"{LogHeader} region '{RegionName}': {rateNote}");
             _substeps = stepRate > 0f ? new SubstepAccumulator(stepRate) : null;
 
-            PhysicsBackendSettings settings = _joltConfig.ToBackendSettings(sizeX, sizeY, _substeps != null ? stepRate : 0f, objectCapacity, agentCapacity);
+            PhysicsBackendSettings settings = _joltConfig.ToBackendSettings(sizeX, sizeY, _substeps != null ? stepRate : 0f, objectCapacity, agentCapacity,
+                heartbeatSeconds);
+            SleepVelocityThresholdInUse = settings.SleepVelocityThreshold ?? JoltConfig.EngineSleepVelocityThreshold;
+            m_log.LogInformation($"{LogHeader} region '{RegionName}': sleep velocity threshold " +
+                $"{SleepVelocityThresholdInUse.ToString(System.Globalization.CultureInfo.InvariantCulture)} m/s " +
+                (_joltConfig.SleepVelocityThresholdSet ? "([Jolt] SleepVelocityThreshold)." : "(the default for this physics rate)."));
             CollisionSteps = Math.Max(1, settings.CollisionSteps);
             settings.RegionName = RegionName;   // names this region when another waits for its job pool (metrics)
             settings.RayCastClock = RayCastClock;
+            settings.ArrivalClock = AvatarArrivalClock;
             _bodyBufMax = _joltConfig.BodyUpdateBufferMax;
             _charBufMax = _joltConfig.CharacterUpdateBufferMax;
             _capacityLogIntervalTicks = System.TimeSpan.FromSeconds(_joltConfig.CapacityLogIntervalSeconds).Ticks;
@@ -1636,7 +1723,7 @@ namespace OpenSim.Region.PhysicsModules.Jolt
                 // answer reads a cached mesh's objects only for a request with isPhysical false under 0.2 m on every side,
                 // and this scene asks such a request first (for a prim that is not a mesh), or never (a mesh asset).
                 ReadMeshArrays(mesh, true, out float[] verts, out indices);
-                if (verts == null || indices == null || verts.Length < 12 || indices.Length < 3 || (indices.Length % 3) != 0)
+                if (verts == null || indices == null || verts.Length < 9 || verts.Length % 3 != 0 || indices.Length < 3 || (indices.Length % 3) != 0)
                 {
                     if (RepeatingWarnings.MesherGeometryUnusable.ShouldLog(out long occurrence))
                         m_log.LogWarning($"{LogHeader} mesher geometry unusable (verts={verts?.Length ?? 0}, indices={indices?.Length ?? 0}); bounding-box fallback.{RepeatLimiter.Suffix(occurrence)}");
@@ -1682,14 +1769,15 @@ namespace OpenSim.Region.PhysicsModules.Jolt
                 return ShapeId.Invalid;
             }
 
-            _lastMeshStats = CharacterizeMesh(points, indices);   // honest read-out of REAL mesher output
+            var meshStats = CharacterizeMesh(points, indices);
+            _lastMeshStats = meshStats;
 
             // An out-of-range index would be a native out-of-bounds read in Jolt's Sanitize (the
             // backend rejects it too). Name the counts once and take the bbox fallback.
-            if (_lastMeshStats.OutOfRangeIndices > 0)
+            if (meshStats.OutOfRangeIndices > 0)
             {
                 if (RepeatingWarnings.MesherIndicesOutOfRange.ShouldLog(out long occurrence))
-                    m_log.LogWarning($"{LogHeader} mesher output has {_lastMeshStats.OutOfRangeIndices} out-of-range indices (verts={_lastMeshStats.Verts}, tris={_lastMeshStats.Tris}); bounding-box fallback.{RepeatLimiter.Suffix(occurrence)}");
+                    m_log.LogWarning($"{LogHeader} mesher output has {meshStats.OutOfRangeIndices} out-of-range indices (verts={meshStats.Verts}, tris={meshStats.Tris}); bounding-box fallback.{RepeatLimiter.Suffix(occurrence)}");
                 return ShapeId.Invalid;
             }
 
@@ -1728,6 +1816,18 @@ namespace OpenSim.Region.PhysicsModules.Jolt
             // here creates nothing to leak - caller falls back to a full bbox.
             try
             {
+                // An uploaded physics surface may consist of one triangle, sometimes indexed in both directions.
+                // Static PRIM keeps the surface exactly. A convex body needs volume for inertia, so give the same
+                // footprint two faces 2 mm either side of its plane. An authored hull list has already taken priority.
+                if (points.Length == 3 && isPhysical)
+                {
+                    if (meshStats.DegenerateTris == meshStats.Tris)
+                        return ShapeId.Invalid;
+                    SVector3 normal = SVector3.Normalize(SVector3.Cross(points[1] - points[0], points[2] - points[0]));
+                    SVector3 offset = normal * 0.002f;
+                    points = [points[0] - offset, points[1] - offset, points[2] - offset,
+                              points[0] + offset, points[1] + offset, points[2] + offset];
+                }
                 ShapeId shape = isPhysical
                     ? backend.CreateConvexHullShape(points)   // physical: hull (mesh Volume=0 -> mass 0)
                     : backend.CreateMeshShape(points, indices); // non-physical: real triangle mesh
@@ -2298,6 +2398,9 @@ namespace OpenSim.Region.PhysicsModules.Jolt
         // testing Jolt's real cooked shapes rather than falling back to OpenSim's own geometry intersection.
         public override bool SupportsRaycastWorldFiltered() => true;
 
+        // an arriving body's first heartbeat is scaled to its sample's age (JoltPrim.CrossedIn)
+        public override bool AppliesCrossingSampleAge => true;
+
         // TWO llCastRay entry points route here, and BOTH must be overridden or llCastRay returns 0:
         //  - the 5-arg (RayFilterFlags) overload is what OpenSim's XEngine/YEngine LSL_Api.llCastRay calls
         //    (it maps RC_* -> RayFilterFlags, then we -> QueryFilter);
@@ -2794,6 +2897,7 @@ namespace OpenSim.Region.PhysicsModules.Jolt
 
         internal void MarkLinksetDirty(JoltPrim root)
         {
+            root.NoteRebuildPending();   // a force given to the root before the rebuild goes to its new body
             lock (_dirtyLinksets) _dirtyLinksets.Add(root);
         }
 
@@ -2845,12 +2949,15 @@ namespace OpenSim.Region.PhysicsModules.Jolt
             SimTime += timeStep;
             backend.BeginRayCastBudget();   // [Jolt] RayCastBudgetMs and RayCastSimulatorBudgetMs are per heartbeat, at every PhysicsStepRate
             if (_substeps != null)
+            {
                 return SimulateSubsteps(timeStep);
+            }
 
             // (Re)build changed linkset compounds ONCE per frame, here on the step thread before
             // the step. link()/unlink() only mark the root dirty (they do not rebuild inline); this
             // coalesces a whole linkset's worth of child-links into a single rebuild - rebuilding on every
             // child's link() churns the root and can hang the region load of a persisted physical linkset.
+            JoltPrim[] arrivals = ArrivalsSoFar();
             DrainDirtyLinksets();
             DrainCameraRays();
 
@@ -2861,6 +2968,7 @@ namespace OpenSim.Region.PhysicsModules.Jolt
             // just below, before StepOnce), so it can NEVER free-fall during load or the reload stall. Mirrors
             // BulletSim draining ALL taints before PE.PhysicsStep().
             DrainPendingActivation();
+            CheckArrivalCuts(arrivals);
 
             // Keyframed prims take the pose their object was last given, over the time this step covers.
             StepKinematics(timeStep);
@@ -2879,7 +2987,9 @@ namespace OpenSim.Region.PhysicsModules.Jolt
             // avatar bounce/jitter and a performance cost), but by CollisionSteps=6 set at Initialize: Jolt sub-
             // steps the RIGID-BODY solver INSIDE _system.Update without re-running the character step, so a
             // dropped prim integrates in solver sub-slices and rests, while the avatar stays at 1 step/frame.
+            DrainCoversSeconds = timeStep;
             StepOnce(timeStep, backend);
+            FinishArrivals(arrivals);
 
             TraceCharFrame(backend);
             return 1f;
@@ -3158,9 +3268,11 @@ namespace OpenSim.Region.PhysicsModules.Jolt
         // DispatchContacts). Each step takes and releases the job pool's gate and _simLock itself, as one step does.
         private float SimulateSubsteps(float timeStep)
         {
+            JoltPrim[] arrivals = ArrivalsSoFar();
             DrainDirtyLinksets();
             DrainCameraRays();
             DrainPendingActivation();
+            CheckArrivalCuts(arrivals);
 
             int n = _substeps.Advance(timeStep);
             float dt = _substeps.StepSeconds;
@@ -3203,7 +3315,9 @@ namespace OpenSim.Region.PhysicsModules.Jolt
                 physicsMs += r.PhysicsMilliseconds;
                 timing.Add(in r);
             }
+            DrainCoversSeconds = n * (double)dt;
             ReportStep(backend, in r, timeStep, contactCount, contactsOverflowed, physicsMs, mergeSubsteps: true, in timing);
+            FinishArrivals(arrivals);
             TraceCharFrame(backend);
             return 1f;
         }
