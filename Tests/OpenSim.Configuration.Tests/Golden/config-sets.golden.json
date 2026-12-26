@@ -40,8 +40,8 @@
           "v": "QueueUserWorkItem"
         },
         {
-          "k": "MaxPoolThreads",
-          "v": "300"
+          "k": "MinWorkerThreads",
+          "v": "128"
         },
         {
           "k": "JobEngineEnabled",
@@ -238,6 +238,23 @@
         {
           "k": "CertHostIp",
           "v": "127.0.0.1"
+        }
+      ]
+    },
+    {
+      "name": "RegionIdle",
+      "keys": [
+        {
+          "k": "Enabled",
+          "v": "false"
+        },
+        {
+          "k": "IdleAfterSeconds",
+          "v": "60"
+        },
+        {
+          "k": "IdleFrameRate",
+          "v": "1"
         }
       ]
     },
@@ -1332,6 +1349,22 @@
         },
         {
           "k": "max_lifetime",
+          "v": "3600"
+        },
+        {
+          "k": "max_move_speed",
+          "v": "40"
+        },
+        {
+          "k": "create_throttle",
+          "v": "10"
+        },
+        {
+          "k": "min_change_interval",
+          "v": "5"
+        },
+        {
+          "k": "max_transition",
           "v": "3600"
         }
       ]
@@ -2454,6 +2487,10 @@
         {
           "k": "LocalServiceModule",
           "v": "OpenSim.Services.ExperienceService.dll:ExperienceService"
+        },
+        {
+          "k": "UserAccountService",
+          "v": "OpenSim.Services.UserAccountService.dll:UserAccountService"
         }
       ]
     },
@@ -2802,6 +2839,10 @@
           "v": "ESTATE_MANAGER,ESTATE_OWNER,GOD"
         },
         {
+          "k": "Allow_osSetWeather",
+          "v": "ESTATE_MANAGER,ESTATE_OWNER,GOD"
+        },
+        {
           "k": "Allow_osMatchString",
           "v": "true"
         },
@@ -3146,8 +3187,8 @@
           "v": "QueueUserWorkItem"
         },
         {
-          "k": "MaxPoolThreads",
-          "v": "300"
+          "k": "MinWorkerThreads",
+          "v": "128"
         },
         {
           "k": "JobEngineEnabled",
@@ -3348,6 +3389,23 @@
         {
           "k": "WorldMapModule",
           "v": "HGWorldMap"
+        }
+      ]
+    },
+    {
+      "name": "RegionIdle",
+      "keys": [
+        {
+          "k": "Enabled",
+          "v": "false"
+        },
+        {
+          "k": "IdleAfterSeconds",
+          "v": "60"
+        },
+        {
+          "k": "IdleFrameRate",
+          "v": "1"
         }
       ]
     },
@@ -4450,6 +4508,22 @@
         },
         {
           "k": "max_lifetime",
+          "v": "3600"
+        },
+        {
+          "k": "max_move_speed",
+          "v": "40"
+        },
+        {
+          "k": "create_throttle",
+          "v": "10"
+        },
+        {
+          "k": "min_change_interval",
+          "v": "5"
+        },
+        {
+          "k": "max_transition",
           "v": "3600"
         }
       ]
@@ -6146,6 +6220,10 @@
           "v": "ESTATE_MANAGER,ESTATE_OWNER,GOD"
         },
         {
+          "k": "Allow_osSetWeather",
+          "v": "ESTATE_MANAGER,ESTATE_OWNER,GOD"
+        },
+        {
           "k": "Allow_osMatchString",
           "v": "true"
         },
@@ -6468,8 +6546,8 @@
           "v": "QueueUserWorkItem"
         },
         {
-          "k": "MaxPoolThreads",
-          "v": "300"
+          "k": "MinWorkerThreads",
+          "v": "128"
         },
         {
           "k": "JobEngineEnabled",
@@ -6666,6 +6744,23 @@
         {
           "k": "CertHostIp",
           "v": "127.0.0.1"
+        }
+      ]
+    },
+    {
+      "name": "RegionIdle",
+      "keys": [
+        {
+          "k": "Enabled",
+          "v": "false"
+        },
+        {
+          "k": "IdleAfterSeconds",
+          "v": "60"
+        },
+        {
+          "k": "IdleFrameRate",
+          "v": "1"
         }
       ]
     },
@@ -7760,6 +7855,22 @@
         },
         {
           "k": "max_lifetime",
+          "v": "3600"
+        },
+        {
+          "k": "max_move_speed",
+          "v": "40"
+        },
+        {
+          "k": "create_throttle",
+          "v": "10"
+        },
+        {
+          "k": "min_change_interval",
+          "v": "5"
+        },
+        {
+          "k": "max_transition",
           "v": "3600"
         }
       ]
@@ -9002,6 +9113,10 @@
           "v": "ESTATE_MANAGER,ESTATE_OWNER,GOD"
         },
         {
+          "k": "Allow_osSetWeather",
+          "v": "ESTATE_MANAGER,ESTATE_OWNER,GOD"
+        },
+        {
           "k": "Allow_osMatchString",
           "v": "true"
         },
@@ -9381,10 +9496,6 @@
       "name": "ExperienceService",
       "keys": [
         {
-          "k": "LocalServiceModule",
-          "v": "OpenSim.Services.Connectors.dll:RemoteExperienceServicesConnector"
-        },
-        {
           "k": "ExperienceServerURI",
           "v": "http://127.0.0.1:8003"
         }
@@ -9432,8 +9543,8 @@
           "v": "QueueUserWorkItem"
         },
         {
-          "k": "MaxPoolThreads",
-          "v": "300"
+          "k": "MinWorkerThreads",
+          "v": "128"
         },
         {
           "k": "JobEngineEnabled",
@@ -9634,6 +9745,23 @@
         {
           "k": "WorldMapModule",
           "v": "HGWorldMap"
+        }
+      ]
+    },
+    {
+      "name": "RegionIdle",
+      "keys": [
+        {
+          "k": "Enabled",
+          "v": "false"
+        },
+        {
+          "k": "IdleAfterSeconds",
+          "v": "60"
+        },
+        {
+          "k": "IdleFrameRate",
+          "v": "1"
         }
       ]
     },
@@ -10736,6 +10864,22 @@
         },
         {
           "k": "max_lifetime",
+          "v": "3600"
+        },
+        {
+          "k": "max_move_speed",
+          "v": "40"
+        },
+        {
+          "k": "create_throttle",
+          "v": "10"
+        },
+        {
+          "k": "min_change_interval",
+          "v": "5"
+        },
+        {
+          "k": "max_transition",
           "v": "3600"
         }
       ]
@@ -12052,6 +12196,10 @@
           "v": "ESTATE_MANAGER,ESTATE_OWNER,GOD"
         },
         {
+          "k": "Allow_osSetWeather",
+          "v": "ESTATE_MANAGER,ESTATE_OWNER,GOD"
+        },
+        {
           "k": "Allow_osMatchString",
           "v": "true"
         },
@@ -12417,10 +12565,6 @@
     {
       "name": "ExperienceService",
       "keys": [
-        {
-          "k": "LocalServiceModule",
-          "v": "OpenSim.Services.Connectors.dll:RemoteExperienceServicesConnector"
-        },
         {
           "k": "ExperienceServerURI",
           "v": "http://127.0.0.1:8003"
